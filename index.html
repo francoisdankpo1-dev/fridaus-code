@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rebecca, do you love me ? ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffd9e2;
+    --ink: #5b1030;
+    --accent: #e63462;
+    --accent-ink: #ffffff;
+    --soft: #fff0f4;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #2a0a18; --ink: #ffd9e2; --accent: #ff5c85; --accent-ink: #2a0a18; --soft: #43142a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #2a0a18; --ink: #ffd9e2; --accent: #ff5c85; --accent-ink: #2a0a18; --soft: #43142a;
+  }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; overflow: hidden;
+  }
+  main { padding: 24px; max-width: 520px; }
+  h1 { font-size: clamp(2rem, 8vw, 3.4rem); font-weight: 600; margin: 0 0 8px; line-height: 1.1; }
+  p.sub { margin: 0 0 32px; font-size: 1.1rem; opacity: .8; }
+  .btns { display: flex; gap: 20px; justify-content: center; align-items: center; min-height: 80px; }
+  button {
+    font: inherit; font-weight: 600; font-size: 1.2rem; border: 0; border-radius: 999px;
+    padding: 14px 30px; cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #oui { background: var(--accent); color: var(--accent-ink); transition: transform .2s ease; }
+  #non { background: var(--soft); color: var(--ink); transition: left .25s ease, top .25s ease; }
+  #non.fuit { position: fixed; }
+  #resultat { display: none; }
+  #resultat h1 { font-size: clamp(2.4rem, 10vw, 4rem); }
+  .coeur {
+    position: fixed; bottom: -40px; font-size: 28px; pointer-events: none;
+    animation: monte 3.5s linear forwards;
+  }
+  @keyframes monte { to { transform: translateY(-110vh) rotate(25deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .coeur { animation: none; display: none; }
+    #non { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="question">
+    <h1>Fridaus tu te fou de ma gueule ? 😌</h1>
+    <p class="sub">dit vrai, fridaus…</p>
+    <div class="btns">
+      <button id="oui" type="button">Oui 😒</button>
+      <button id="non" type="button">Non</button>
+    </div>
+  </div>
+  <div id="resultat">
+    <h1>t'a pas honte jusqu'a t'a appuyer sur oui  😏😏</h1>
+    <p class="sub">Je savais que t'es une menteuse , Fridaus ! <br>regarde t'a appuyer oui</p>
+  </div>
+</main>
+
+<script>
+  const oui = document.getElementById("oui");
+  const non = document.getElementById("non");
+  let fuites = 0;
+
+  function jouerMusique() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const notes = [523.25, 659.25, 783.99, 880, 783.99, 659.25, 587.33, 659.25, 523.25, 659.25, 783.99, 1046.5, 880, 783.99, 659.25, 523.25];
+      const pas = 0.42;
+      for (let tour = 0; tour < 3; tour++) {
+        notes.forEach(function (f, i) {
+          const t = ctx.currentTime + (tour * notes.length + i) * pas;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.18, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + pas * 1.8);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(t);
+          o.stop(t + pas * 2);
+        });
+      }
+    } catch (e) {}
+  }
+
+  function fuir() {
+    fuites++;
+    non.classList.add("fuit");
+    const w = non.offsetWidth, h = non.offsetHeight;
+    const x = Math.random() * (window.innerWidth - w - 20) + 10;
+    const y = Math.random() * (window.innerHeight - h - 20) + 10;
+    non.style.left = x + "px";
+    non.style.top = y + "px";
+    oui.style.transform = "scale(" + Math.min(1 + fuites * 0.15, 2.5) + ")";
+    non.textContent = fuites > 4 ? "Même pas en rêve 😏" : "Non";
+
+    
+  
+  }
+
+  non.addEventListener("mouseenter", fuir);
+  non.addEventListener("touchstart", function (e) { e.preventDefault(); fuir(); }, { passive: false });
+  non.addEventListener("click", fuir);
+
+  oui.addEventListener("click", function () {
+    jouerMusique();
+    document.getElementById("question").style.display = "none";
+    document.getElementById("resultat").style.display = "block";
+    non.style.display = "none";
+    for (let i = 0; i < 30; i++) {
+      const c = document.createElement("div");
+      c.className = "coeur";
+      c.textContent = ["❤️", "💖", "💕"][i % 3];
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDelay = Math.random() * 1.5 + "s";
+      document.body.appendChild(c);
+    }
+  });
+</script>
+</body>
+</html>
